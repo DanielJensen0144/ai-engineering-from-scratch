@@ -2,7 +2,7 @@ import warnings
 warnings.filterwarnings("ignore")
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder, TargetEncoder
 from sklearn.impute import SimpleImputer
@@ -41,4 +41,6 @@ X_test = test.drop("target", axis=1)
 y_test = test["target"]
 
 full_pipeline.fit(X_train, y_train)
-print(f"R2-Score: {full_pipeline.score(X_test, y_test):.4f}")
+cv_scores = cross_val_score(full_pipeline, X_test, y_test, cv=5, scoring="r2")
+print(f"R2-Score: {np.mean(cv_scores):.4f}")
+print(f"Fold R2-Scores: {[float(np.round(r2,4)) for r2 in cv_scores]}")
